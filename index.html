@@ -4,448 +4,875 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Snake - Ultimate Edition</title>
+<title>STREET RUSH 3D</title>
 
 <style>
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-    min-height: 100vh;
-    background: #0a0d19;
-    color: #f5f8ff;
+    overflow: hidden;
+    background: #050812;
     font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 25px;
-}
-
-.container {
-    width: 100%;
-    max-width: 1050px;
-}
-
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-h1 {
-    font-size: 42px;
-    color: #37f59b;
-    letter-spacing: 3px;
-}
-
-.subtitle {
-    color: #8491aa;
-    margin-top: 7px;
-}
-
-.game-layout {
-    display: grid;
-    grid-template-columns: 1fr 220px;
-    gap: 20px;
-}
-
-.game-area, .sidebar {
-    background: #13182a;
-    border: 1px solid #293650;
-    border-radius: 18px;
-    padding: 15px;
+    color: white;
 }
 
 canvas {
-    width: 100%;
     display: block;
-    background: #11192a;
-    border-radius: 10px;
 }
 
-.sidebar {
+#hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+}
+
+.top {
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: #00eaff;
+}
+
+.stats {
+    text-align: right;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.speed {
+    position: absolute;
+    right: 45px;
+    bottom: 35px;
+    text-align: center;
+}
+
+.speed h1 {
+    font-size: 65px;
+    font-weight: 900;
+    color: #00eaff;
+}
+
+.speed span {
+    letter-spacing: 4px;
+    font-size: 12px;
+}
+
+.nitro {
+    position: absolute;
+    left: 35px;
+    bottom: 45px;
+}
+
+.nitro-bar {
+    width: 180px;
+    height: 10px;
+    background: #333;
+    margin-top: 10px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#nitroFill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,#00eaff,#2979ff);
+}
+
+#menu, #gameOver {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(130deg,
+        rgba(2,8,22,.97),
+        rgba(8,25,50,.86));
 }
 
-.stat {
-    background: #1b2439;
-    padding: 17px;
-    border-radius: 12px;
+#gameOver {
+    display: none;
 }
 
-.stat p {
-    color: #8491aa;
-    font-size: 12px;
-    margin-bottom: 10px;
+h1.mainTitle {
+    font-size: clamp(42px, 8vw, 85px);
+    font-weight: 1000;
+    letter-spacing: 7px;
+    color: #00eaff;
+    text-shadow: 0 0 35px #00cfff;
 }
 
-.stat h2 {
-    color: #37f59b;
-    font-size: 32px;
+.subtitle {
+    color: #aabbd1;
+    letter-spacing: 5px;
+    margin: 15px 0 35px;
 }
 
 button {
-    padding: 15px;
-    border: none;
-    border-radius: 10px;
+    padding: 17px 55px;
+    border: 0;
+    border-radius: 5px;
+    background: linear-gradient(90deg,#00cfff,#146bff);
     color: white;
+    font-size: 17px;
     font-weight: bold;
-    font-size: 15px;
+    letter-spacing: 3px;
     cursor: pointer;
-    transition: 0.2s;
+    box-shadow: 0 0 30px #007bff66;
+    transition: .2s;
 }
 
 button:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.2);
+    transform: scale(1.07);
+    box-shadow: 0 0 45px #00cfff;
 }
 
-.play { background: #168b60; }
-.pause { background: #365ca9; }
-.restart { background: #a74760; }
-
-.status {
-    color: #37f59b;
-    text-align: center;
-    margin-top: 15px;
+.instructions {
+    margin-top: 35px;
+    color: #b5c6da;
+    line-height: 2;
     font-size: 13px;
 }
 
-footer {
+#countdown {
+    position: fixed;
+    top: 40%;
+    left: 0;
+    width: 100%;
     text-align: center;
-    color: #8491aa;
-    margin-top: 20px;
-    font-size: 13px;
-}
-
-@media(max-width: 700px) {
-    .game-layout {
-        grid-template-columns: 1fr;
-    }
-
-    header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
+    font-size: 90px;
+    font-weight: 900;
+    color: #00eaff;
+    pointer-events: none;
+    display: none;
+    text-shadow: 0 0 30px #00eaff;
 }
 </style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 
 <body>
 
-<div class="container">
+<div id="menu">
+    <h1 class="mainTitle">STREET RUSH</h1>
+    <div class="subtitle">THE ULTIMATE 3D RACING EXPERIENCE</div>
+    <button id="startButton">START RACE</button>
 
-<header>
-    <div>
-        <h1>🐍 SNAKE</h1>
-        <p class="subtitle">ULTIMATE EDITION · EAT · GROW · SURVIVE</p>
+    <div class="instructions">
+        ↑ ACCELERATE &nbsp; ↓ BRAKE<br>
+        ← STEER LEFT &nbsp; → STEER RIGHT<br>
+        SPACE = NITRO BOOST
     </div>
-</header>
-
-<div class="game-layout">
-
-    <div class="game-area">
-        <canvas id="game" width="750" height="525"></canvas>
-        <p class="status" id="status">PRESS PLAY TO START</p>
-    </div>
-
-    <div class="sidebar">
-
-        <div class="stat">
-            <p>YOUR SCORE</p>
-            <h2 id="score">0</h2>
-        </div>
-
-        <div class="stat">
-            <p>BEST SCORE</p>
-            <h2 id="best">0</h2>
-        </div>
-
-        <button class="play" onclick="play()">▶ PLAY</button>
-        <button class="pause" onclick="pause()">Ⅱ PAUSE</button>
-        <button class="restart" onclick="restart()">↻ RESTART</button>
-
-        <div class="stat">
-            <p>CONTROLS</p>
-            <p>↑ UP</p>
-            <p>↓ DOWN</p>
-            <p>← LEFT</p>
-            <p>→ RIGHT</p>
-            <p>SPACE - PAUSE</p>
-        </div>
-
-    </div>
-
 </div>
 
-<footer>
-    SNAKE ULTIMATE EDITION · BUILT WITH HTML, CSS & JAVASCRIPT
-</footer>
-
+<div id="gameOver">
+    <h1 class="mainTitle">RACE OVER</h1>
+    <p id="finalScore" style="margin:25px"></p>
+    <button id="restartButton">RACE AGAIN</button>
 </div>
 
-<script>
+<div id="countdown">3</div>
 
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+<div id="hud">
+    <div class="top">
+        <div class="logo">STREET RUSH</div>
+        <div class="stats">
+            DISTANCE: <span id="distance">0</span> M<br>
+            SCORE: <span id="score">0</span>
+        </div>
+    </div>
 
-const CELL = 25;
-const COLS = canvas.width / CELL;
-const ROWS = canvas.height / CELL;
+    <div class="nitro">
+        <b>NITRO BOOST ⚡</b>
+        <div class="nitro-bar">
+            <div id="nitroFill"></div>
+        </div>
+        <small>HOLD SPACE TO BOOST</small>
+    </div>
 
-let snake, food, direction, nextDirection;
-let score = 0;
-let best = Number(localStorage.getItem("snakeBest")) || 0;
-let running = false;
-let gameOver = false;
-let timer = null;
+    <div class="speed">
+        <h1 id="speed">0</h1>
+        <span>KM/H</span>
+    </div>
+</div>
 
-document.getElementById("best").textContent = best;
+<script type="module">
+import * as THREE from 'three';
 
-function reset() {
-    snake = [
-        {x: 10, y: 10},
-        {x: 9, y: 10},
-        {x: 8, y: 10},
-        {x: 7, y: 10}
-    ];
+// -------------------------------
+// BASIC SETUP
+// -------------------------------
 
-    direction = {x: 1, y: 0};
-    nextDirection = {x: 1, y: 0};
+const scene = new THREE.Scene();
 
-    score = 0;
-    gameOver = false;
+scene.background = new THREE.Color(0x92b9e5);
+scene.fog = new THREE.Fog(0x92b9e5, 70, 240);
 
-    document.getElementById("score").textContent = score;
+const camera = new THREE.PerspectiveCamera(
+    65,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    500
+);
 
-    createFood();
-    draw();
-}
+camera.position.set(0, 6, 12);
+camera.lookAt(0, 0, -10);
 
-function createFood() {
-    do {
-        food = {
-            x: Math.floor(Math.random() * COLS),
-            y: Math.floor(Math.random() * ROWS)
-        };
-    } while (snake.some(s => s.x === food.x && s.y === food.y));
-}
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance"
+});
 
-function draw() {
-    ctx.fillStyle = "#11192a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 1.5)
+);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
 
-    // Grid
+document.body.appendChild(renderer.domElement);
 
-    ctx.strokeStyle = "#1b2639";
-    ctx.lineWidth = 1;
+// -------------------------------
+// LIGHTING
+// -------------------------------
 
-    for(let x = 0; x < canvas.width; x += CELL) {
-        for(let y = 0; y < canvas.height; y += CELL) {
-            ctx.strokeRect(x, y, CELL, CELL);
-        }
-    }
+const ambient = new THREE.HemisphereLight(
+    0xffffff, 0x405070, 2
+);
+scene.add(ambient);
 
-    // Food
+const sunlight = new THREE.DirectionalLight(
+    0xffffff, 3
+);
+sunlight.position.set(-30, 50, 20);
+sunlight.castShadow = true;
+sunlight.shadow.mapSize.set(1024, 1024);
+scene.add(sunlight);
 
-    const pulse = Math.sin(Date.now() / 150) * 2;
+// -------------------------------
+// MATERIALS
+// -------------------------------
 
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = "#ff4b64";
-    ctx.fillStyle = "#ff4b64";
+const roadMaterial = new THREE.MeshStandardMaterial({
+    color: 0x242832,
+    roughness: 0.85
+});
 
-    ctx.beginPath();
-    ctx.arc(
-        food.x * CELL + 12.5,
-        food.y * CELL + 12.5,
-        9 + pulse,
-        0,
-        Math.PI * 2
+const whiteMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff
+});
+
+const grassMaterial = new THREE.MeshStandardMaterial({
+    color: 0x344b39
+});
+
+const darkMaterial = new THREE.MeshStandardMaterial({
+    color: 0x11141b,
+    roughness: 0.8
+});
+
+// -------------------------------
+// ROAD
+// -------------------------------
+
+const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 500),
+    roadMaterial
+);
+
+road.rotation.x = -Math.PI / 2;
+road.position.z = -100;
+road.receiveShadow = true;
+scene.add(road);
+
+// Road borders
+function makeBox(w,h,d,material,x,y,z) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w,h,d),
+        material
     );
-    ctx.fill();
+    mesh.position.set(x,y,z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
+}
 
-    ctx.shadowBlur = 0;
+makeBox(1,0.2,500,whiteMaterial,-9,0.05,-100);
+makeBox(1,0.2,500,whiteMaterial,9,0.05,-100);
 
-    // Snake
+// Ground
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(500,500),
+    grassMaterial
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -0.15;
+ground.position.z = -100;
+scene.add(ground);
 
-    snake.forEach((part, index) => {
+// -------------------------------
+// ROAD LANE MARKINGS
+// -------------------------------
 
-        ctx.fillStyle = index === 0 ? "#37f59b" : "#159d70";
-        ctx.shadowBlur = index === 0 ? 15 : 3;
-        ctx.shadowColor = "#37f59b";
+const markings = [];
 
-        ctx.beginPath();
-        ctx.roundRect(
-            part.x * CELL + 2,
-            part.y * CELL + 2,
-            CELL - 4,
-            CELL - 4,
-            7
+for(let i=0;i<45;i++) {
+    for(let lane of [-3,3]) {
+        const mark = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12,0.035,3),
+            whiteMaterial
         );
-        ctx.fill();
 
-        if(index === 0) {
-            ctx.fillStyle = "#092619";
+        mark.position.set(lane,0.08,-i*8);
+        scene.add(mark);
+        markings.push(mark);
+    }
+}
 
-            let eyes = [];
+// -------------------------------
+// CAR CREATION
+// -------------------------------
 
-            if(direction.x === 1) eyes = [[17,8],[17,17]];
-            if(direction.x === -1) eyes = [[8,8],[8,17]];
-            if(direction.y === -1) eyes = [[8,8],[17,8]];
-            if(direction.y === 1) eyes = [[8,17],[17,17]];
+function createCar(color) {
 
-            eyes.forEach(([x,y]) => {
-                ctx.beginPath();
-                ctx.arc(
-                    part.x * CELL + x,
-                    part.y * CELL + y,
-                    2.5,
-                    0,
-                    Math.PI * 2
-                );
-                ctx.fill();
-            });
-        }
+    const car = new THREE.Group();
+
+    const paint = new THREE.MeshStandardMaterial({
+        color: color,
+        metalness: 0.65,
+        roughness: 0.25
     });
 
-    ctx.shadowBlur = 0;
-}
+    const glass = new THREE.MeshStandardMaterial({
+        color: 0x152c42,
+        metalness: 0.5,
+        roughness: 0.15
+    });
 
-function move() {
+    // Main body
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1,0.65,4),
+        paint
+    );
+    body.position.y = 0.8;
+    body.castShadow = true;
+    car.add(body);
 
-    if(!running || gameOver) return;
+    // Front hood
+    const hood = new THREE.Mesh(
+        new THREE.BoxGeometry(1.95,0.18,1.2),
+        paint
+    );
+    hood.position.set(0,1.12,-1.2);
+    car.add(hood);
 
-    direction = nextDirection;
+    // Cabin
+    const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(1.65,0.75,1.8),
+        glass
+    );
+    cabin.position.set(0,1.45,0.2);
+    cabin.castShadow = true;
+    car.add(cabin);
 
-    const head = {
-        x: snake[0].x + direction.x,
-        y: snake[0].y + direction.y
-    };
+    // Roof
+    const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5,0.12,1.5),
+        paint
+    );
+    roof.position.set(0,1.84,0.2);
+    car.add(roof);
 
-    const eating = head.x === food.x && head.y === food.y;
+    // Wheels
+    const wheels = [];
 
-    if(
-        head.x < 0 || head.x >= COLS ||
-        head.y < 0 || head.y >= ROWS ||
-        snake.slice(0, eating ? snake.length : -1)
-            .some(s => s.x === head.x && s.y === head.y)
-    ) {
-        endGame();
-        return;
-    }
+    for(const x of [-1.05,1.05]) {
+        for(const z of [-1.25,1.25]) {
 
-    snake.unshift(head);
+            const wheel = new THREE.Mesh(
+                new THREE.CylinderGeometry(
+                    0.43,0.43,0.25,20
+                ),
+                darkMaterial
+            );
 
-    if(eating) {
-        score += 10;
-
-        document.getElementById("score").textContent = score;
-
-        if(score > best) {
-            best = score;
-            localStorage.setItem("snakeBest", best);
-            document.getElementById("best").textContent = best;
+            wheel.rotation.z = Math.PI/2;
+            wheel.position.set(x,0.48,z);
+            wheel.castShadow = true;
+            car.add(wheel);
+            wheels.push(wheel);
         }
-
-        createFood();
-
-    } else {
-        snake.pop();
     }
 
-    draw();
-}
+    // Headlights
+    const lightMaterial = new THREE.MeshBasicMaterial({
+        color: 0xc9f5ff
+    });
 
-function startTimer() {
-    clearInterval(timer);
-    timer = setInterval(move, 100);
-}
-
-function play() {
-
-    if(gameOver) {
-        reset();
+    for(const x of [-0.7,0.7]) {
+        const light = new THREE.Mesh(
+            new THREE.BoxGeometry(0.45,0.15,0.08),
+            lightMaterial
+        );
+        light.position.set(x,0.9,-2.02);
+        car.add(light);
     }
+
+    // Rear lights
+    const rearMaterial = new THREE.MeshBasicMaterial({
+        color: 0xff102e
+    });
+
+    for(const x of [-0.7,0.7]) {
+        const light = new THREE.Mesh(
+            new THREE.BoxGeometry(0.4,0.13,0.08),
+            rearMaterial
+        );
+        light.position.set(x,0.9,2.02);
+        car.add(light);
+    }
+
+    car.userData.wheels = wheels;
+
+    return car;
+}
+
+// Player car
+const player = createCar(0x00aaff);
+player.position.set(0,0,3);
+scene.add(player);
+
+// -------------------------------
+// TRAFFIC CARS
+// -------------------------------
+
+const traffic = [];
+const trafficColors = [
+    0xff2525,
+    0xffffff,
+    0xffcc00,
+    0x9333ff,
+    0x00ff88
+];
+
+function spawnTraffic(z) {
+
+    const lane = [-6,-3,0,3,6][
+        Math.floor(Math.random()*5)
+    ];
+
+    const car = createCar(
+        trafficColors[
+            Math.floor(Math.random()*trafficColors.length)
+        ]
+    );
+
+    car.scale.setScalar(0.9);
+    car.position.set(lane,0,z);
+
+    scene.add(car);
+    traffic.push(car);
+}
+
+for(let i=0;i<9;i++) {
+    spawnTraffic(-35-i*24);
+}
+
+// -------------------------------
+// CITY ENVIRONMENT
+// -------------------------------
+
+const buildings = [];
+
+function createBuilding(x,z) {
+
+    const height = 8+Math.random()*25;
+    const width = 5+Math.random()*8;
+
+    const material = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(
+            0.55+Math.random()*0.1,
+            0.15,
+            0.18+Math.random()*0.2
+        ),
+        roughness: 0.9
+    });
+
+    const building = new THREE.Mesh(
+        new THREE.BoxGeometry(width,height,width),
+        material
+    );
+
+    building.position.set(
+        x,height/2,z
+    );
+
+    building.castShadow = true;
+    scene.add(building);
+    buildings.push(building);
+
+    // Windows
+    const windowMaterial = new THREE.MeshBasicMaterial({
+        color: 0xffd98a
+    });
+
+    for(let j=0;j<5;j++) {
+
+        const win = new THREE.Mesh(
+            new THREE.BoxGeometry(0.7,0.8,0.08),
+            windowMaterial
+        );
+
+        win.position.set(
+            x-width/2+1+(j%3)*2,
+            2+Math.floor(j/3)*3,
+            z-width/2-0.05
+        );
+
+        scene.add(win);
+    }
+
+    building.userData.height = height;
+}
+
+for(let i=0;i<24;i++) {
+    createBuilding(-16,-i*16);
+    createBuilding(16,-i*16);
+}
+
+// -------------------------------
+// GAME VARIABLES
+// -------------------------------
+
+let speed = 0;
+let maxSpeed = 260;
+let distance = 0;
+let nitro = 100;
+let score = 0;
+
+let running = false;
+let crashed = false;
+
+let accelerating = false;
+let braking = false;
+let left = false;
+let right = false;
+let boosting = false;
+
+const speedDisplay = document.getElementById("speed");
+const distanceDisplay = document.getElementById("distance");
+const scoreDisplay = document.getElementById("score");
+const nitroFill = document.getElementById("nitroFill");
+
+const menu = document.getElementById("menu");
+const gameOver = document.getElementById("gameOver");
+const hud = document.getElementById("hud");
+
+// -------------------------------
+// KEYBOARD CONTROLS
+// -------------------------------
+
+window.addEventListener("keydown", e => {
+
+    if([
+        "ArrowUp","ArrowDown",
+        "ArrowLeft","ArrowRight"," "
+    ].includes(e.key)) {
+        e.preventDefault();
+    }
+
+    if(e.key === "ArrowUp") accelerating = true;
+    if(e.key === "ArrowDown") braking = true;
+    if(e.key === "ArrowLeft") left = true;
+    if(e.key === "ArrowRight") right = true;
+    if(e.code === "Space") boosting = true;
+
+    if(e.key.toLowerCase() === "r" && crashed) {
+        restart();
+    }
+});
+
+window.addEventListener("keyup", e => {
+    if(e.key === "ArrowUp") accelerating = false;
+    if(e.key === "ArrowDown") braking = false;
+    if(e.key === "ArrowLeft") left = false;
+    if(e.key === "ArrowRight") right = false;
+    if(e.code === "Space") boosting = false;
+});
+
+// -------------------------------
+// GAME START
+// -------------------------------
+
+function startGame() {
+
+    menu.style.display = "none";
+    gameOver.style.display = "none";
+    hud.style.display = "block";
 
     running = true;
-    document.getElementById("status").textContent = "● GAME RUNNING";
-
-    startTimer();
+    crashed = false;
 }
 
-function pause() {
+document.getElementById("startButton")
+.addEventListener("click",startGame);
 
-    if(!running) return;
-
-    running = false;
-    clearInterval(timer);
-
-    document.getElementById("status").textContent = "Ⅱ GAME PAUSED";
-}
+document.getElementById("restartButton")
+.addEventListener("click",restart);
 
 function restart() {
 
-    running = false;
-    clearInterval(timer);
+    speed = 0;
+    distance = 0;
+    score = 0;
+    nitro = 100;
 
-    reset();
+    player.position.x = 0;
 
-    document.getElementById("status").textContent = "PRESS PLAY TO START";
+    traffic.forEach((car,i) => {
+        car.position.x = [-6,-3,0,3,6][
+            Math.floor(Math.random()*5)
+        ];
+        car.position.z = -35-i*24;
+    });
+
+    buildings.forEach((building,i) => {
+        building.position.z = -i*16;
+    });
+
+    markings.forEach((mark,i) => {
+        mark.position.z = -Math.floor(i/2)*8;
+    });
+
+    left = right = false;
+    accelerating = braking = boosting = false;
+
+    gameOver.style.display = "none";
+    hud.style.display = "block";
+
+    running = true;
+    crashed = false;
 }
 
-function endGame() {
+// -------------------------------
+// COLLISION
+// -------------------------------
 
+function crash() {
+
+    if(crashed) return;
+
+    crashed = true;
     running = false;
-    gameOver = true;
 
-    clearInterval(timer);
+    document.getElementById("finalScore").innerText =
+        "DISTANCE: "+Math.floor(distance)+" M  |  SCORE: "+score;
 
-    document.getElementById("status").textContent =
-        "GAME OVER! · FINAL SCORE: " + score;
-
-    draw();
+    gameOver.style.display = "flex";
 }
 
-document.addEventListener("keydown", e => {
+// -------------------------------
+// UPDATE GAME
+// -------------------------------
 
-    const keys = {
-        ArrowUp: {x:0,y:-1},
-        ArrowDown: {x:0,y:1},
-        ArrowLeft: {x:-1,y:0},
-        ArrowRight: {x:1,y:0}
-    };
+const clock = new THREE.Clock();
 
-    if(keys[e.key]) {
+function update(dt) {
 
-        e.preventDefault();
+    if(!running) return;
 
-        const next = keys[e.key];
+    // Acceleration
+    if(accelerating) {
+        speed += 95*dt;
+    } else {
+        speed -= 18*dt;
+    }
 
-        if(
-            next.x !== -direction.x ||
-            next.y !== -direction.y
-        ) {
-            nextDirection = next;
+    // Braking
+    if(braking) {
+        speed -= 150*dt;
+    }
+
+    // Nitro
+    if(boosting && nitro > 0 && speed > 30) {
+        speed += 150*dt;
+        nitro -= 25*dt;
+    } else {
+        nitro += 8*dt;
+    }
+
+    nitro = THREE.MathUtils.clamp(nitro,0,100);
+    speed = THREE.MathUtils.clamp(speed,0,maxSpeed);
+
+    const boostActive =
+        boosting && nitro > 0 && speed > 30;
+
+    const worldSpeed = speed/3.6;
+
+    // Steering
+    let steering = 0;
+
+    if(left) steering = -1;
+    if(right) steering = 1;
+
+    player.position.x +=
+        steering * (5+speed/35) * dt;
+
+    player.position.x = THREE.MathUtils.clamp(
+        player.position.x,-7,7
+    );
+
+    // Car body movement
+    player.rotation.z = THREE.MathUtils.lerp(
+        player.rotation.z,
+        -steering*0.16,
+        5*dt
+    );
+
+    player.rotation.y = THREE.MathUtils.lerp(
+        player.rotation.y,
+        -steering*0.08,
+        5*dt
+    );
+
+    // Wheel rotation
+    player.userData.wheels.forEach(wheel => {
+        wheel.rotation.x += worldSpeed*dt*1.5;
+    });
+
+    // World movement
+    const movement = worldSpeed*dt;
+
+    markings.forEach(mark => {
+        mark.position.z += movement;
+
+        if(mark.position.z > 15) {
+            mark.position.z -= 360;
         }
-    }
+    });
 
-    if(e.code === "Space") {
-        e.preventDefault();
-        running ? pause() : play();
-    }
+    buildings.forEach(building => {
+        building.position.z += movement;
 
+        if(building.position.z > 30) {
+            building.position.z -= 384;
+        }
+    });
+
+    // Traffic movement
+    traffic.forEach(car => {
+
+        car.position.z += movement*0.85;
+
+        car.userData.wheels.forEach(wheel => {
+            wheel.rotation.x += worldSpeed*dt;
+        });
+
+        if(car.position.z > 16) {
+            car.position.z = -170-Math.random()*50;
+            car.position.x =
+                [-6,-3,0,3,6][Math.floor(Math.random()*5)];
+        }
+
+        const near =
+            Math.abs(car.position.z-player.position.z)<3.2;
+
+        const side =
+            Math.abs(car.position.x-player.position.x)<2.1;
+
+        if(near && side && speed>15) {
+            crash();
+        }
+    });
+
+    // Distance and score
+    distance += movement;
+    score = Math.floor(distance*10);
+
+    // Camera follow
+    camera.position.x = THREE.MathUtils.lerp(
+        camera.position.x,
+        player.position.x*0.55,
+        3*dt
+    );
+
+    camera.position.y = 6.5;
+    camera.position.z = 12;
+
+    camera.lookAt(
+        player.position.x*0.35,
+        0,
+        -9
+    );
+
+    // HUD
+    speedDisplay.innerText = Math.round(speed);
+    distanceDisplay.innerText = Math.floor(distance);
+    scoreDisplay.innerText = score;
+    nitroFill.style.width = nitro+"%";
+}
+
+// -------------------------------
+// ANIMATION LOOP
+// -------------------------------
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(clock.getDelta(),0.05);
+
+    update(dt);
+
+    renderer.render(scene,camera);
+}
+
+animate();
+
+// -------------------------------
+// RESIZE
+// -------------------------------
+
+window.addEventListener("resize", () => {
+
+    camera.aspect =
+        window.innerWidth/window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
 });
 
-reset();
-
 </script>
-
 </body>
 </html>
